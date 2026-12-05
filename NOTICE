@@ -1,0 +1,24 @@
+Aral VPN — browser extension
+Copyright 2026 Aral Dev
+
+This product's architecture (browser extension + native messaging host +
+sing-box core) is based on and inspired by:
+
+  Browser v2ray-runner
+  Copyright hamedcode
+  https://github.com/hamedcode/Browser-v2ray-runner
+  Licensed under the Apache License, Version 2.0
+
+Third-party components referenced or downloaded at install time (not bundled):
+
+  sing-box — Copyright SagerNet
+  https://github.com/SagerNet/sing-box
+  Licensed under GPL-3.0; installed as a separate program and run as a
+  standalone process.
+
+  Vazirmatn font — Copyright Saber Rastikerdar
+  https://github.com/rastikerdar/vazirmatn
+  Licensed under the SIL Open Font License 1.1.
+
+Aral VPN is an independent project and is not affiliated with or endorsed by
+the projects above.

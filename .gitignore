@@ -1,0 +1,6 @@
+native-host/dist/
+*.exe
+.DS_Store
+Thumbs.db
+node_modules/
+*.zip

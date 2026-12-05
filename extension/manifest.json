@@ -1,0 +1,36 @@
+{
+  "manifest_version": 3,
+  "name": "Aral VPN",
+  "version": "1.0.0",
+  "description": "Tunnel only this browser through VLESS, VMess, Trojan, Shadowsocks, Hysteria2 or SOCKS5 — no system-wide changes.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Aral VPN",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": [
+    "storage",
+    "proxy",
+    "nativeMessaging",
+    "alarms"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "minimum_chrome_version": "116",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAnoeXRUsVUD/Idif1p217OQ6cf+x+yhwEnkWaw5TL7MHziZvET1zI6rkIyLXdCruB8DlM1quYj0gsd2q3U+YxiWL97LPoMMbX5ZRmv3wEE/QoLIuqq8cyP6hRjH+1pjjgy2W1ZOzN0HK2qlUq2VLDh8F7mWFMybp3ulu/6x9/BxyLhJvdETgafqGckbs6NIdhfLpt4BWOD3KBrtBZYPVYopUpiSZ5b30QjikMQ9MQP9hdqGLPk9BxNk9nKSxb80GDBoWYwmktaHKCEniMJUz9MEtJMOqIC95lHQKhruVfmqF2gHYnBXddjg7NpDeBNDTe7hdW7ASpKxeKvr1aYMdEowIDAQAB"
+}
