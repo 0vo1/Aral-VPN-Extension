@@ -58,21 +58,66 @@ if ((Test-Path $localHost) -and ($localHost -ne $HostExe)) {
     Copy-Item $localHost $HostExe -Force
     Write-Ok 'helper copied from the installer folder'
 } elseif (-not (Test-Path $HostExe) -or $Force) {
-    $url = "https://github.com/$Repo/releases/latest/download/aral-vpn-host.exe"
-    Write-Step "downloading helper from $url"
-    try {
-        Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $HostExe
-        Write-Ok 'helper downloaded'
-    } catch {
+    # The helper binary lives in the repository itself, so installation works
+    # without publishing a release. The release URL is only a last resort.
+    $urls = @(
+        "https://raw.githubusercontent.com/$Repo/main/native-host/dist/aral-vpn-host.exe",
+        "https://github.com/$Repo/raw/main/native-host/dist/aral-vpn-host.exe",
+        "https://github.com/$Repo/releases/latest/download/aral-vpn-host.exe"
+    )
+    $downloaded = $false
+    foreach ($url in $urls) {
+        Write-Step "downloading helper from $url"
+        try {
+            Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $HostExe -TimeoutSec 120
+            if ((Get-Item $HostExe).Length -gt 1MB) { $downloaded = $true; break }
+            Write-Warn 'the downloaded helper looks truncated, trying another mirror'
+        } catch {
+            Write-Warn "  not available: $($_.Exception.Message)"
+        }
+    }
+    if (-not $downloaded) {
+        Remove-Item $HostExe -Force -ErrorAction SilentlyContinue
         Write-Warn 'could not download the helper.'
         Write-Warn 'Build it (native-host\build.ps1) and put aral-vpn-host.exe next to install.bat, then run this again.'
         throw
     }
+    Write-Ok 'helper downloaded'
 } else {
     Write-Ok 'helper already installed'
 }
 
-# 2) sing-box core -----------------------------------------------------------
+# 2) extension folder --------------------------------------------------------
+$ExtDir   = Join-Path $InstallDir 'extension'
+$localExt = Join-Path $PSScriptRoot '..\extension'
+if (-not (Test-Path (Join-Path $localExt 'manifest.json'))) { $localExt = $null }
+if ((Test-Path $localExt) -and ($localExt -ne $ExtDir)) { $localExt = (Resolve-Path $localExt).Path }
+
+if (-not (Test-Path (Join-Path $ExtDir 'manifest.json')) -or $Force) {
+    if (Test-Path $ExtDir) { Remove-Item $ExtDir -Recurse -Force }
+    if (Test-Path $localExt) {
+        Copy-Item $localExt $ExtDir -Recurse -Force
+        Write-Ok 'extension copied from the project folder'
+    } else {
+        $zipUrl = "https://codeload.github.com/$Repo/zip/refs/heads/main"
+        $zipPath = Join-Path $env:TEMP 'aral-vpn-extension-main.zip'
+        $extractDir = Join-Path $env:TEMP ("aral-ext-" + [guid]::NewGuid().ToString('N'))
+        Write-Step "downloading the extension from $zipUrl"
+        Invoke-WebRequest -UseBasicParsing -Uri $zipUrl -OutFile $zipPath -TimeoutSec 180
+        Expand-Archive -Path $zipPath -DestinationPath $extractDir -Force
+        $found = Get-ChildItem -Path $extractDir -Filter 'manifest.json' -Recurse |
+                 Where-Object { $_.Directory.Name -eq 'extension' } | Select-Object -First 1
+        if (-not $found) { throw 'the extension folder was not found in the downloaded archive' }
+        Copy-Item $found.Directory.FullName $ExtDir -Recurse -Force
+        Remove-Item $zipPath -Force -ErrorAction SilentlyContinue
+        Remove-Item $extractDir -Recurse -Force -ErrorAction SilentlyContinue
+        Write-Ok 'extension installed'
+    }
+} else {
+    Write-Ok 'extension already installed'
+}
+
+# 3) sing-box core -----------------------------------------------------------
 if (-not (Test-Path $CoreExe) -or $Force) {
     $arch = if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64') { 'arm64' } else { 'amd64' }
     $zipName = "sing-box-$SingBoxVersion-windows-$arch.zip"
@@ -92,7 +137,7 @@ if (-not (Test-Path $CoreExe) -or $Force) {
     Write-Ok 'sing-box already installed'
 }
 
-# 3) Native messaging manifest ----------------------------------------------
+# 4) Native messaging manifest ----------------------------------------------
 $origin = "chrome-extension://$ExtensionId/"
 $manifest = [ordered]@{
     name            = $HostName
@@ -112,6 +157,9 @@ foreach ($key in $RegistryKeys) {
 Write-Ok 'registered for Chrome, Edge, Brave and Chromium'
 
 Write-Host ''
-Write-Host '  Done. Now open chrome://extensions and press Reload on Aral VPN.' -ForegroundColor Yellow
+Write-Host '  Done. One last step in the browser:' -ForegroundColor Yellow
+Write-Host '    chrome://extensions  ->  Developer mode  ->  Load unpacked' -ForegroundColor Yellow
+Write-Host "    folder: $ExtDir" -ForegroundColor Yellow
+Write-Host '  Already installed? Just press Reload on Aral VPN.' -ForegroundColor DarkGray
 Write-Host "  Install folder: $InstallDir" -ForegroundColor DarkGray
 Write-Host ''

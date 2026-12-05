@@ -13,52 +13,61 @@
 
 ## نصب
 
-### ۱) افزونه
+نصب‌کننده خودش همه‌چیز را می‌آورد: برنامهٔ کمکی (از همین مخزن، بدون نیاز به ریلیز)،
+هستهٔ sing-box و پوشهٔ افزونه. نه ادمین لازم است، نه دانلود دستی، نه ساخت چیزی.
 
-1. پوشهٔ `extension` را در جایی نگه دارید.
-2. به `chrome://extensions` بروید و «حالت توسعه‌دهنده» را روشن کنید.
-3. «Load unpacked» را بزنید و پوشهٔ `extension` را انتخاب کنید.
+### ۱) اجرای نصب‌کننده (ویندوز)
+
+**راه سریع — یک خط در PowerShell:**
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -Command "iwr -UseBasicParsing https://raw.githubusercontent.com/0vo1/Aral-VPN-Extension/main/installer/install.ps1 -OutFile $env:TEMP\aral-install.ps1; & $env:TEMP\aral-install.ps1"
+```
+
+یا اگر فایل‌های مخزن را گرفته‌اید، فقط روی `installer\install.bat` دوبار کلیک کنید؛ همین کار را با فایل‌های موجود انجام می‌دهد (و در نبود اینترنت برای دانلود، از فایل‌های کنار خودش استفاده می‌کند).
+
+نصب per-user است و این‌ها را در `%LOCALAPPDATA%\AralVPNExtension` می‌سازد:
+
+| کار | مسیر |
+| --- | --- |
+| کپی برنامهٔ کمکی | `%LOCALAPPDATA%\AralVPNExtension\aral-vpn-host.exe` |
+| دانلود هستهٔ sing-box 1.14.7 | `%LOCALAPPDATA%\AralVPNExtension\sing-box.exe` |
+| نصب پوشهٔ افزونه | `%LOCALAPPDATA%\AralVPNExtension\extension` |
+| نوشتن مانیفست Native Messaging | `%LOCALAPPDATA%\AralVPNExtension\com.aral.vpn.chrome.json` |
+| ثبت برای کروم/اج/بریو/کرومیوم | `HKCU\Software\...\NativeMessagingHosts\com.aral.vpn` |
+
+برنامهٔ کمکیِ آماده داخل مخزن است: `native-host/dist/aral-vpn-host.exe` (اگر نسخهٔ ریلیز هم منتشر
+شود، نصب‌کننده در صورت نیاز از آن هم استفاده می‌کند). اگر برنامهٔ کمکی نصب نباشد، خود افزونه در
+بالای پنجره‌اش دکمهٔ «دریافت نصب‌کننده» را نشان می‌دهد که همین `install.bat` را دانلود می‌کند.
+
+### ۲) افزونه (دو کلیک)
+
+1. `chrome://extensions` را باز کنید و «حالت توسعه‌دهنده» را روشن کنید.
+2. «Load unpacked» را بزنید و این پوشه را انتخاب کنید:
+   `%LOCALAPPDATA%\AralVPNExtension\extension`
+3. اگر افزونه از قبل نصب بوده، فقط یک‌بار **Reload** بزنید.
 
 شناسهٔ افزونه با کلید ثابت داخل `manifest.json` قفل شده است، پس همیشه
 `anbgpjleecnpjgminpadmhnpanglabki` می‌ماند و با تنظیمات نصب‌کننده هم‌خوان است.
 
-### ۲) برنامهٔ کمکی (ویندوز)
+### ساخت از سورس (اختیاری)
 
-یک‌بار یکی از این دو راه:
-
-**الف) ساخت از سورس** (نیازمند [Go](https://go.dev/dl/)):
+اگر می‌خواهید خودتان بیلد کنید (نیازمند [Go](https://go.dev/dl/)):
 
 ```powershell
 cd native-host
 .\build.ps1
 ```
 
-**ب) دریافت باینری آماده:** فایل `aral-vpn-host.exe` را از ریلیزهای همین مخزن بگیرید و کنار `install.bat` بگذارید.
+خروجی در `native-host\dist\aral-vpn-host.exe` ساخته می‌شود و `installer\install.bat` از همان استفاده می‌کند.
 
-سپس:
-
-```powershell
-installer\install.bat
-```
-
-نصب‌کننده این کارها را انجام می‌دهد (همه per-user، بدون ادمین):
-
-| کار | مسیر |
-| --- | --- |
-| کپی برنامهٔ کمکی | `%LOCALAPPDATA%\AralVPNExtension\aral-vpn-host.exe` |
-| دانلود هستهٔ sing-box 1.14.7 | `%LOCALAPPDATA%\AralVPNExtension\sing-box.exe` |
-| نوشتن مانیفست Native Messaging | `%LOCALAPPDATA%\AralVPNExtension\com.aral.vpn.chrome.json` |
-| ثبت برای کروم/اج/بریو/کرومیوم | `HKCU\Software\...\NativeMessagingHosts\com.aral.vpn` |
-
-برای حذف کامل:
+### حذف کامل
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File installer\install.ps1 -Uninstall
 ```
 
-بعد از نصب، در `chrome://extensions` روی **Reload** افزونه بزنید.
-
-> ویندوز ممکن است برای فایل بدون امضا هشدار SmartScreen بدهد؛ «More info → Run anyway». خود اسکریپت متنی است و فقط از گیت‌هاب رسمی دانلود می‌کند.
+> ویندوز ممکن است برای فایل بدون امضا هشدار SmartScreen بدهد؛ «More info → Run anyway». اسکریپت متنی است و فقط از همین مخزن و گیت‌هاب رسمی sing-box دانلود می‌کند.
 
 ## استفاده
 
